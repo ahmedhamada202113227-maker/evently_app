@@ -29,20 +29,20 @@ class FavoritePageViewBody extends StatelessWidget {
           ).verticalPadding(16),
         ),
 
-        SliverList.separated(
-          itemBuilder: (context, index) {
-            return OneCardItemOfVerticalEvents(
-              color: context.colorScheme.surface,
-              colorBorderSide: context.colorScheme.onPrimary,
-              imgLight: Assets.assetsImagesBackGroundsBirthday1,
-              imgDark: Assets.assetsImagesBackGroundsBirthday,
-              text: '21 Jan',
-            );
-          },
-          separatorBuilder: (context, index) {
-            return Gap(10);
-          },
-        ),
+        // SliverList.separated(
+        //   itemBuilder: (context, index) {
+        //     return OneCardItemOfVerticalEvents(
+        //       color: context.colorScheme.surface,
+        //       colorBorderSide: context.colorScheme.onPrimary,
+        //       imgLight: Assets.assetsImagesBackGroundsBirthday1,
+        //       imgDark: Assets.assetsImagesBackGroundsBirthday,
+        //       text: '21 Jan',
+        //     );
+        //   },
+        //   separatorBuilder: (context, index) {
+        //     return Gap(10);
+        //   },
+        // ),
       ],
     ).horizontalPadding(12).verticalPadding(8);
   }

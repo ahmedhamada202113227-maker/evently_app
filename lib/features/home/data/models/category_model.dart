@@ -57,38 +57,38 @@ class CategoryModel {
     ];
   }
 
-  static List<Widget> buildTabPages(BuildContext context) {
-    return [
-      OneCardItemOfVerticalEvents(
-        color: context.colorScheme.surface,
-        colorBorderSide: context.colorScheme.onPrimary,
-        imgLight: Assets.assetsImagesBackGroundsBirthday1,
-        imgDark: Assets.assetsImagesBackGroundsBirthday,
-        text: '21 Jan',
-      ),
-      OneCardItemOfVerticalEvents(
-        color: context.colorScheme.surface,
-        colorBorderSide: context.colorScheme.onPrimary,
-        imgLight: Assets.assetsImagesBackGroundsBookClub1,
-        imgDark: Assets.assetsImagesBackGroundsBirthday,
-        text: '27 Jan',
-      ),
-      OneCardItemOfVerticalEvents(
-        color: context.colorScheme.surface,
-        colorBorderSide: context.colorScheme.onPrimary,
-        imgLight: Assets.assetsImagesBackGroundsBookClub1,
-        imgDark: Assets.assetsImagesBackGroundsBirthday,
-        text: '27 Jan',
-      ),
-      OneCardItemOfVerticalEvents(
-        color: context.colorScheme.surface,
-        colorBorderSide: context.colorScheme.onPrimary,
-        imgLight: Assets.assetsImagesBackGroundsBookClub1,
-        imgDark: Assets.assetsImagesBackGroundsBirthday,
-        text: '27 Jan',
-      ),
-    ];
-  }
+  // static List<Widget> buildTabPages(BuildContext context) {
+  //   return [
+  //     OneCardItemOfVerticalEvents(
+  //       color: context.colorScheme.surface,
+  //       colorBorderSide: context.colorScheme.onPrimary,
+  //       imgLight: Assets.assetsImagesBackGroundsBirthday1,
+  //       imgDark: Assets.assetsImagesBackGroundsBirthday,
+  //       text: '21 Jan',
+  //     ),
+  //     OneCardItemOfVerticalEvents(
+  //       color: context.colorScheme.surface,
+  //       colorBorderSide: context.colorScheme.onPrimary,
+  //       imgLight: Assets.assetsImagesBackGroundsBookClub1,
+  //       imgDark: Assets.assetsImagesBackGroundsBirthday,
+  //       text: '27 Jan',
+  //     ),
+  //     OneCardItemOfVerticalEvents(
+  //       color: context.colorScheme.surface,
+  //       colorBorderSide: context.colorScheme.onPrimary,
+  //       imgLight: Assets.assetsImagesBackGroundsBookClub1,
+  //       imgDark: Assets.assetsImagesBackGroundsBirthday,
+  //       text: '27 Jan',
+  //     ),
+  //     OneCardItemOfVerticalEvents(
+  //       color: context.colorScheme.surface,
+  //       colorBorderSide: context.colorScheme.onPrimary,
+  //       imgLight: Assets.assetsImagesBackGroundsBookClub1,
+  //       imgDark: Assets.assetsImagesBackGroundsBirthday,
+  //       text: '27 Jan',
+  //     ),
+  //   ];
+  // }
 
   static List<CategoryModel> getCategoriesList() {
     return getAllCategoriesList().sublist(1);

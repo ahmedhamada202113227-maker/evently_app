@@ -1,40 +1,60 @@
 import 'package:evently_app/extensions/app_build_context_extension.dart';
+import 'package:evently_app/features/home/data/models/category_model.dart';
 import 'package:evently_app/utils/app_assets.dart';
 import 'package:evently_app/utils/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../addEvent/data/models/event_model.dart';
+
 class OneCardItemOfVerticalEvents extends StatelessWidget {
   const OneCardItemOfVerticalEvents({
     super.key,
-    required this.color,
-    required this.colorBorderSide,
-    required this.text,
-    required this.imgLight,
-    required this.imgDark,
+    required this.eventModel,
   });
 
-  final Color color;
-  final Color colorBorderSide;
-  final String text;
-  final String imgLight;
-  final String imgDark;
+  final EventModel eventModel;
+
+  String _getEventImage(BuildContext context) {
+    final isDark = context.appThemeProvider.themeMode == ThemeMode.dark;
+    
+    // Find category matching the event's category name
+    final categories = CategoryModel.getAllCategoriesList();
+    final matchingCategory = categories.firstWhere(
+      (cat) =>
+          cat.categoryNameEN.toLowerCase() ==
+          eventModel.eventCategoryName.toLowerCase(),
+      orElse: () => categories.firstWhere(
+        (cat) => cat.categoryBGImgDark == eventModel.eventImg ||
+                 cat.categoryBGImgLight == eventModel.eventImg,
+        orElse: () => categories[1], // default fallback (e.g. Sports)
+      ),
+    );
+
+    if (isDark) {
+      return matchingCategory.categoryBGImgDark ?? eventModel.eventImg;
+    } else {
+      return matchingCategory.categoryBGImgLight ??
+          matchingCategory.categoryBGImgDark ??
+          eventModel.eventImg;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final imageAsset = _getEventImage(context);
+
     return InkWell(
       onTap: () => Navigator.pushNamed(context, AppRoutes.homeDetails),
       child: Container(
         height: 230,
         decoration: BoxDecoration(
           image: DecorationImage(
-            image: context.appThemeProvider.themeMode == ThemeMode.dark
-                ? AssetImage(imgDark)
-                : AssetImage(imgLight),
+            image: AssetImage(imageAsset),
             fit: .fill,
           ),
-          color: color,
-          border: Border.all(color: colorBorderSide),
+          color: context.colorScheme.surface,
+          border: Border.all(color: context.colorScheme.onPrimary),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Stack(
@@ -49,15 +69,19 @@ class OneCardItemOfVerticalEvents extends StatelessWidget {
                   : null,
               child: Container(
                 height: 50,
-                width: 90,
+                constraints: const BoxConstraints(minWidth: 90, maxWidth: 180),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
                 decoration: BoxDecoration(
                   color: context.colorScheme.surface,
                   border: Border.all(color: context.colorScheme.onPrimary),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Center(
+                  widthFactor: 1,
                   child: Text(
-                    text,
+                    eventModel.eventTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: context.textTheme.headlineLarge!.copyWith(
                       color: context.colorScheme.primary,
                     ),
@@ -72,7 +96,6 @@ class OneCardItemOfVerticalEvents extends StatelessWidget {
               right: context.width * 0.02,
               child: Container(
                 height: 50,
-                width: 90,
                 decoration: BoxDecoration(
                   color: context.colorScheme.surface,
                   border: Border.all(color: context.colorScheme.onPrimary),
@@ -83,11 +106,15 @@ class OneCardItemOfVerticalEvents extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: .spaceBetween,
                     children: [
-                      Text(
-                        text,
-                        style: context.textTheme.displayMedium!.copyWith(
-                          color: context.colorScheme.primary,
-                          fontWeight: .w600
+                      Expanded(
+                        child: Text(
+                          eventModel.eventDesc,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.textTheme.displayMedium!.copyWith(
+                            color: context.colorScheme.primary,
+                            fontWeight: .w600,
+                          ),
                         ),
                       ),
                       IconButton(

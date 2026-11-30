@@ -1,5 +1,6 @@
 import 'package:evently_app/extensions/app_build_context_extension.dart';
 import 'package:evently_app/extensions/app_padding.dart';
+import 'package:evently_app/extensions/app_radius.dart';
 import 'package:evently_app/features/home/data/models/category_model.dart';
 import 'package:evently_app/features/home/presentation/widgets/horizontal_list_of_categories.dart';
 import 'package:flutter/material.dart';
@@ -19,18 +20,28 @@ class _AddEventPageViewBodyState extends State<AddEventPageViewBody>
 
   late TabController _tabBarController;
 
-  // int curruntCategory = 0;
+  int _lastSelectedIndex = 0;
 
-  int isSelected = 0;
+  int get _selectedCategoryIndex => _tabBarController.index;
 
   @override
   void initState() {
     _tabBarController = TabController(
-      initialIndex: isSelected,
+      initialIndex: _lastSelectedIndex,
       length: categories.length,
       vsync: this,
     );
+    _tabBarController.addListener(_updateSelectedIndex);
+
     super.initState();
+  }
+
+  void _updateSelectedIndex() {
+    final selectedIndex = _tabBarController.index;
+    if (_lastSelectedIndex != selectedIndex) {
+      _lastSelectedIndex = selectedIndex;
+      setState(() {});
+    }
   }
 
   @override
@@ -70,17 +81,17 @@ class _AddEventPageViewBodyState extends State<AddEventPageViewBody>
                       ),
                       borderRadius: BorderRadius.circular(16),
                     ),
-                  ),
+                  ).circularRadius(16),
                 ),
               ),
-            ),
+            ).circularRadius(16),
           ),
-      
+
           SliverToBoxAdapter(
             child: HorizontalTabsListOfCategories(
               categories: categories,
-              selectedCategory: isSelected,
-              isSelected: isSelected,
+              selectedCat: _selectedCategoryIndex,
+              isSelected: _selectedCategoryIndex,
               tabBarController: _tabBarController,
             ),
           ),
@@ -89,7 +100,7 @@ class _AddEventPageViewBodyState extends State<AddEventPageViewBody>
               textDirection: .rtl,
               child: TheMainContentColumnOfAddEvent(
                 categories: categories,
-                isSelected: isSelected,
+                isSelected: _selectedCategoryIndex,
               ),
             ),
           ),

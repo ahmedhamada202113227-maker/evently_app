@@ -9,6 +9,7 @@ import 'package:gap/gap.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../shared/custom_text_field.dart';
+import '../../data/models/event_model.dart';
 
 class TheMainContentColumnOfAddEvent extends StatefulWidget {
   const TheMainContentColumnOfAddEvent({
@@ -34,6 +35,13 @@ class _TheMainContentColumnOfAddEventState
   final TextEditingController descCtrl = TextEditingController();
 
   bool isLoading = false;
+
+  @override
+  void dispose() {
+    titleCtrl.dispose();
+    descCtrl.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -63,8 +71,7 @@ class _TheMainContentColumnOfAddEventState
             cursorColor: context.appThemeProvider.themeMode.isDark
                 ? context.colorScheme.scrim
                 : context.colorScheme.shadow,
-                         controller: titleCtrl,
-   
+            controller: titleCtrl,
           ),
           Gap(16),
           Row(
@@ -150,12 +157,12 @@ class _TheMainContentColumnOfAddEventState
               Expanded(child: SizedBox()),
               InkWell(
                 onTap: () async {
-                  var Time = await showTimePicker(
+                  var pickedTime = await showTimePicker(
                     context: context,
                     initialTime: TimeOfDay.now(),
                   );
-                  if (Time != null) {
-                    timeOfDay = Time;
+                  if (pickedTime != null) {
+                    timeOfDay = pickedTime;
                     setState(() {});
                   }
                   return;
@@ -177,7 +184,7 @@ class _TheMainContentColumnOfAddEventState
           Gap(16),
           CustomButton(
             onPressed: addEvent,
-            widget: isLoading == true
+            widget: isLoading
                 ? CircularProgressIndicator(color: context.colorScheme.scrim)
                 : Text(context.appLocalizations!.add_event),
           ),
@@ -188,11 +195,32 @@ class _TheMainContentColumnOfAddEventState
   }
 
   Future<void> addEvent() async {
-    EventModel event = EventModel(
+    if (isLoading) return;
+
+    final title = titleCtrl.text.trim();
+    final desc = descCtrl.text.trim();
+    if (title.isEmpty ||
+        desc.isEmpty ||
+        selectedDateTime == null ||
+        timeOfDay == null) {
+      SnackBarWidget.show(
+        context: context,
+        animatedSnackBarType: .error,
+        massage: 'Please fill in title, description, date, and time',
+      );
+      return;
+    }
+
+    final selectedCategory = widget.categories[widget.isSelected];
+    final eventImg = context.appThemeProvider.themeMode.isDark
+        ? (selectedCategory.categoryBGImgDark ?? '')
+        : (selectedCategory.categoryBGImgLight ?? '');
+
+    final event = EventModel(
       eventId: '',
-      eventTitle: titleCtrl.text,
-      eventDesc: descCtrl.text,
-      eventImg: widget.categories[widget.isSelected].categoryBGImgDark ?? '',
+      eventTitle: title,
+      eventDesc: desc,
+      eventImg: eventImg,
       eventDate: selectedDateTime!,
       eventTime: DateTime(
         selectedDateTime!.year,
@@ -201,29 +229,35 @@ class _TheMainContentColumnOfAddEventState
         timeOfDay!.hour,
         timeOfDay!.minute,
       ),
-      eventCategoryName: widget.categories[widget.isSelected].categoryNameEN,
+      eventCategoryName: selectedCategory.categoryNameEN,
     );
-    try {
+
+    setState(() {
       isLoading = true;
+    });
+
+    try {
       await FirebaseFirestoreSevice.addNewEvent(event);
+      if (!mounted) return;
       SnackBarWidget.show(
-        // ignore: use_build_context_synchronously
         context: context,
         animatedSnackBarType: .success,
         massage: 'Successfully Added',
       );
-      isLoading = false;
-      setState(() {});
-    } on Exception catch (e) {
+      Navigator.pop(context);
+    } catch (e) {
+      if (!mounted) return;
       SnackBarWidget.show(
-        // ignore: use_build_context_synchronously
         context: context,
-        animatedSnackBarType: .success,
+        animatedSnackBarType: .error,
         massage: e.toString(),
       );
     } finally {
-      isLoading == false;
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
     }
-    setState(() {});
   }
 }

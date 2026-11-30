@@ -5,14 +5,14 @@ import 'package:flutter/material.dart';
 class HorizontalTabsListOfCategories extends StatefulWidget {
   const HorizontalTabsListOfCategories({
     super.key,
-    required this._tabBarController,
-    required this._selectedCategory,
+    required this.tabBarController,
+    required this.selectedCat,
     required this.categories,
     required this.isSelected,
   });
 
-  final TabController _tabBarController;
-  final int _selectedCategory;
+  final TabController tabBarController;
+  final int selectedCat;
   final List<CategoryModel> categories;
   final int isSelected;
 
@@ -23,20 +23,12 @@ class HorizontalTabsListOfCategories extends StatefulWidget {
 
 class _HorizontalTabsListOfCategoriesState
     extends State<HorizontalTabsListOfCategories> {
-  late int _selectedCategory;
+  late int selectedCategory;
 
   @override
   void initState() {
     super.initState();
-    _selectedCategory = widget._selectedCategory;
-  }
-
-  @override
-  void didUpdateWidget(HorizontalTabsListOfCategories oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget._selectedCategory != widget._selectedCategory) {
-      _selectedCategory = widget._selectedCategory;
-    }
+    selectedCategory = widget.selectedCat;
   }
 
   @override
@@ -45,7 +37,7 @@ class _HorizontalTabsListOfCategoriesState
       textDirection: .ltr,
       child: DefaultTabController(
         length: widget.categories.length,
-        initialIndex: _selectedCategory,
+        initialIndex: selectedCategory,
         child: TabBar(
           dividerColor: Colors.transparent,
           indicatorColor: Colors.transparent,
@@ -53,15 +45,18 @@ class _HorizontalTabsListOfCategoriesState
           isScrollable: true,
           tabAlignment: .start,
           labelPadding: EdgeInsets.zero,
-          controller: widget._tabBarController,
+          controller: widget.tabBarController,
           onTap: (value) {
             setState(() {
-              _selectedCategory = value;
+              selectedCategory = value;
+              debugPrint(
+                '// --------------------------- ${selectedCategory.toString()}',
+              );
             });
           },
           tabs: List.generate(widget.categories.length, (index) {
             return CustomCategoryItem(
-              isSelected: _selectedCategory,
+              isSelected: selectedCategory,
               index: index,
               categoryModel: widget.categories[index],
             );

@@ -1,14 +1,24 @@
+import 'package:evently_app/core/services/firebase_firestore.dart';
 import 'package:evently_app/extensions/app_build_context_extension.dart';
+import 'package:evently_app/features/home/data/models/category_model.dart';
 import 'package:evently_app/shared/custom_text_button.dart';
+import 'package:evently_app/shared/snack_bar_widget.dart';
 import 'package:evently_app/utils/app_assets.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:intl/intl.dart';
+
 import '../../../../shared/custom_text_field.dart';
-import 'cuustom_row_of_choose_time_and_date.dart';
 
 class TheMainContentColumnOfAddEvent extends StatefulWidget {
-  const TheMainContentColumnOfAddEvent({super.key});
+  const TheMainContentColumnOfAddEvent({
+    super.key,
+    required this.categories,
+    required this.isSelected,
+  });
+
+  final List<CategoryModel> categories;
+  final int isSelected;
 
   @override
   State<TheMainContentColumnOfAddEvent> createState() =>
@@ -17,14 +27,13 @@ class TheMainContentColumnOfAddEvent extends StatefulWidget {
 
 class _TheMainContentColumnOfAddEventState
     extends State<TheMainContentColumnOfAddEvent> {
-  // EventModel? eventModel;
   DateTime? selectedDateTime;
-
   TimeOfDay? timeOfDay;
 
   final TextEditingController titleCtrl = TextEditingController();
-
   final TextEditingController descCtrl = TextEditingController();
+
+  bool isLoading = false;
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +63,8 @@ class _TheMainContentColumnOfAddEventState
             cursorColor: context.appThemeProvider.themeMode.isDark
                 ? context.colorScheme.scrim
                 : context.colorScheme.shadow,
+                         controller: titleCtrl,
+   
           ),
           Gap(16),
           Row(
@@ -72,6 +83,7 @@ class _TheMainContentColumnOfAddEventState
             hintStyle: context.textTheme.displaySmall!.copyWith(
               color: context.colorScheme.onError,
             ),
+            controller: descCtrl,
           ),
           Gap(16),
           Row(
@@ -120,35 +132,98 @@ class _TheMainContentColumnOfAddEventState
               ),
             ],
           ),
-          // CustomRowOfChooseTimeAndDate(
-          //   headerImg: Assets.assetsImagesSharedIconsCalendarAdd,
-          //   headerTxt: context.appLocalizations!.event_date,
-          //   choice: context.appLocalizations!.choose_date,
-          //
-          //   onPressed: () => showDatePicker(
-          //     context: context,
-          //     firstDate: DateTime.now(),
-          //     lastDate: DateTime.now().add(const Duration(days: 40)),
-          //   ),
-          // ),
+
           Gap(16),
-          CustomRowOfChooseTimeAndDate(
-            headerImg: Assets.assetsImagesSharedIconsClock,
-            headerTxt: context.appLocalizations!.event_time,
-            choice: context.appLocalizations!.choose_time,
+          Row(
+            spacing: 16,
+            children: [
+              ImageIcon(
+                AssetImage(Assets.assetsImagesSharedIconsClock),
+                color: context.colorScheme.primary,
+              ),
+              Text(
+                context.appLocalizations!.event_time,
+                style: context.textTheme.displayMedium!.copyWith(
+                  fontWeight: .w400,
+                ),
+              ),
+              Expanded(child: SizedBox()),
+              InkWell(
+                onTap: () async {
+                  var Time = await showTimePicker(
+                    context: context,
+                    initialTime: TimeOfDay.now(),
+                  );
+                  if (Time != null) {
+                    timeOfDay = Time;
+                    setState(() {});
+                  }
+                  return;
+                },
+                child: Text(
+                  timeOfDay == null
+                      ? context.appLocalizations!.choose_time
+                      : timeOfDay!.format(context),
+                  style: context.textTheme.displaySmall!.copyWith(
+                    color: context.colorScheme.primary,
+                    decoration: .underline,
+                    decorationColor: context.colorScheme.primary,
+                    decorationThickness: 2,
+                  ),
+                ),
+              ),
+            ],
           ),
           Gap(16),
-          CustomTextButton(
-            onPressed: () {
-              // Todo :
-
-              // FirebaseFirestoreSevice.addNewEvent(eventModel!);
-            },
-            txt: context.appLocalizations!.add_event,
+          CustomButton(
+            onPressed: addEvent,
+            widget: isLoading == true
+                ? CircularProgressIndicator(color: context.colorScheme.scrim)
+                : Text(context.appLocalizations!.add_event),
           ),
           Gap(16),
         ],
       ),
     );
+  }
+
+  Future<void> addEvent() async {
+    EventModel event = EventModel(
+      eventId: '',
+      eventTitle: titleCtrl.text,
+      eventDesc: descCtrl.text,
+      eventImg: widget.categories[widget.isSelected].categoryBGImgDark ?? '',
+      eventDate: selectedDateTime!,
+      eventTime: DateTime(
+        selectedDateTime!.year,
+        selectedDateTime!.month,
+        selectedDateTime!.day,
+        timeOfDay!.hour,
+        timeOfDay!.minute,
+      ),
+      eventCategoryName: widget.categories[widget.isSelected].categoryNameEN,
+    );
+    try {
+      isLoading = true;
+      await FirebaseFirestoreSevice.addNewEvent(event);
+      SnackBarWidget.show(
+        // ignore: use_build_context_synchronously
+        context: context,
+        animatedSnackBarType: .success,
+        massage: 'Successfully Added',
+      );
+      isLoading = false;
+      setState(() {});
+    } on Exception catch (e) {
+      SnackBarWidget.show(
+        // ignore: use_build_context_synchronously
+        context: context,
+        animatedSnackBarType: .success,
+        massage: e.toString(),
+      );
+    } finally {
+      isLoading == false;
+    }
+    setState(() {});
   }
 }

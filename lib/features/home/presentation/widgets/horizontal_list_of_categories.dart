@@ -6,13 +6,13 @@ class HorizontalTabsListOfCategories extends StatefulWidget {
   const HorizontalTabsListOfCategories({
     super.key,
     required this._tabBarController,
-    required this.curruntCategory,
+    required this._selectedCategory,
     required this.categories,
     required this.isSelected,
   });
 
   final TabController _tabBarController;
-  final int curruntCategory;
+  final int _selectedCategory;
   final List<CategoryModel> categories;
   final int isSelected;
 
@@ -28,7 +28,15 @@ class _HorizontalTabsListOfCategoriesState
   @override
   void initState() {
     super.initState();
-    _selectedCategory = widget.isSelected;
+    _selectedCategory = widget._selectedCategory;
+  }
+
+  @override
+  void didUpdateWidget(HorizontalTabsListOfCategories oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget._selectedCategory != widget._selectedCategory) {
+      _selectedCategory = widget._selectedCategory;
+    }
   }
 
   @override
@@ -37,7 +45,7 @@ class _HorizontalTabsListOfCategoriesState
       textDirection: .ltr,
       child: DefaultTabController(
         length: widget.categories.length,
-        initialIndex: widget.curruntCategory,
+        initialIndex: _selectedCategory,
         child: TabBar(
           dividerColor: Colors.transparent,
           indicatorColor: Colors.transparent,
@@ -52,7 +60,7 @@ class _HorizontalTabsListOfCategoriesState
             });
           },
           tabs: List.generate(widget.categories.length, (index) {
-            return CustomCategoryItem2(
+            return CustomCategoryItem(
               isSelected: _selectedCategory,
               index: index,
               categoryModel: widget.categories[index],

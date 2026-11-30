@@ -25,6 +25,8 @@ class EventModel {
   final String eventTitle;
   final String eventDesc;
   final String eventImg;
+  final String eventCategoryName;
+
   final DateTime eventDate;
   final DateTime eventTime;
 
@@ -33,6 +35,7 @@ class EventModel {
     required this.eventId,
     required this.eventTitle,
     required this.eventDesc,
+    required this.eventCategoryName,
     required this.eventImg,
     required this.eventDate,
     required this.eventTime,
@@ -48,6 +51,7 @@ class EventModel {
       eventImg: json['img'],
       eventDate: json['date'],
       eventTime: json['time'],
+      eventCategoryName: json['category'],
     );
   }
 
@@ -60,6 +64,7 @@ class EventModel {
       'img': eventImg,
       'date': eventDate,
       'time': eventTime,
+      'category' :eventCategoryName,
     };
   }
 }

@@ -36,19 +36,6 @@ class FirebaseAuthService {
     String? clientId,
     String? serverClientId,
   }) async {
-    if (kIsWeb) {
-      final UserCredential userCredential =
-          await _auth.signInWithPopup(GoogleAuthProvider());
-      return userCredential.user;
-    }
-
-    if (!_isGoogleSignInInitialized) {
-      await GoogleSignIn.instance.initialize(
-        clientId: clientId,
-        serverClientId: serverClientId,
-      );
-      _isGoogleSignInInitialized = true;
-    }
 
     try {
       final GoogleSignInAccount googleUser =

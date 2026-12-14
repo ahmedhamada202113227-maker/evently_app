@@ -328,7 +328,7 @@ class _LoginPageViewBodyState extends State<LoginPageViewBody> {
       if (!mounted) return;
       if (user == null) return;
 
-      Navigator.pushReplacementNamed(context, AppRoutes.root);
+      Navigator.pushReplacementNamed(context, AppRoutes.letsStart);
       SnackBarWidget.show(
         context: context,
         animatedSnackBarType: .success,

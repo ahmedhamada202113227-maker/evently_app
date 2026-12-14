@@ -258,7 +258,7 @@ class _LoginPageViewBodyState extends State<LoginPageViewBody> {
         Navigator.pushNamed(
           // ignore: use_build_context_synchronously
           context,
-          AppRoutes.root,
+          AppRoutes.letsStart,
         );
         SnackBarWidget.show(
           // ignore: use_build_context_synchronously

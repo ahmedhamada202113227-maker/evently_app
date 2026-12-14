@@ -2,7 +2,7 @@ import 'package:evently_app/features/splash/presentation/widgets/splash_page_vie
 import 'package:flutter/material.dart';
 
 class SplashPageView extends StatelessWidget {
-  const new({super.key});
+  const SplashPageView({super.key});
 
   @override
   Widget build(BuildContext context) {

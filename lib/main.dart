@@ -73,7 +73,7 @@ class EventlyApp extends StatelessWidget {
                 AppRoutes.addEvent: (context) => AddEventPageView(),
                 AppRoutes.editEvent: (context) => AddEventPageView(),
               },
-              home: Root(),
+              initialRoute: AppRoutes.splash,
             ),
       ),
     );

@@ -1,4 +1,4 @@
-import 'package:evently_app/core/services/firebase_firestore.dart';
+import 'package:evently_app/core/services/firebase_firestore_service.dart';
 import 'package:evently_app/extensions/app_build_context_extension.dart';
 import 'package:evently_app/extensions/app_padding.dart';
 import 'package:evently_app/features/addEvent/data/models/event_model.dart';

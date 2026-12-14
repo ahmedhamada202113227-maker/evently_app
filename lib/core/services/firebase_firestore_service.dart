@@ -18,6 +18,23 @@ class FirebaseFirestoreSevice {
     return docRef.set(event.copyWith(eventId: docRef.id));
   }
 
+  static Future<void> updateEvent(EventModel event) {
+    if (event.eventId.isEmpty) {
+      throw ArgumentError('Event ID cannot be empty when updating an event.');
+    }
+    return getEventsCollection().doc(event.eventId).set(event);
+  }
+
+  static Stream<EventModel?> getEventByIdStream(String eventId) {
+    if (eventId.isEmpty) {
+      return Stream.value(null);
+    }
+    return getEventsCollection()
+        .doc(eventId)
+        .snapshots()
+        .map((snapshot) => snapshot.data());
+  }
+
   static Stream<List<EventModel>> getEventsStream({String? categoryName}) {
     final collection = getEventsCollection();
     final querySnapshotStream =

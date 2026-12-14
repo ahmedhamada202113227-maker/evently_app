@@ -10,7 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../../core/services/firebase_auth.dart';
+import '../../../../../core/services/firebase_auth_service.dart';
 
 class SignupPageViewBody extends StatefulWidget {
   const SignupPageViewBody({super.key});
@@ -32,6 +32,7 @@ class _SignupPageViewBodyState extends State<SignupPageViewBody> {
     text: '1234567',
   );
   bool isLoading = false;
+  bool isGoogleLoading = false;
 
   @override
   Widget build(BuildContext context) {
@@ -215,30 +216,38 @@ class _SignupPageViewBodyState extends State<SignupPageViewBody> {
                 // ------------------------------------
 
                 OutlinedButton(
-                  onPressed: () {
-                    // todo : signup button to create new account
-                  },
-                  child: Directionality(
-                    textDirection:
-                        context.appLocalizationProvider.defultAppLaguage == 'en'
-                        ? .ltr
-                        : .ltr,
-                    child: Row(
-                      mainAxisAlignment: .center,
-                      spacing: 10,
-                      children: [
-                        ImageIcon(
-                          AssetImage(Assets.assetsImagesAuthIconsGoogle),
-                        ),
-                        Text(
-                          context.appLocalizations!.signup_with_google,
-                          style: context.textTheme.displayLarge!.copyWith(
+                  onPressed: isGoogleLoading ? null : signUpWithGoogle,
+                  child: isGoogleLoading
+                      ? SizedBox(
+                          height: 24,
+                          width: 24,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
                             color: context.colorScheme.primary,
                           ),
+                        )
+                      : Directionality(
+                          textDirection:
+                              context.appLocalizationProvider.defultAppLaguage ==
+                                  'en'
+                              ? .ltr
+                              : .ltr,
+                          child: Row(
+                            mainAxisAlignment: .center,
+                            spacing: 10,
+                            children: [
+                              ImageIcon(
+                                AssetImage(Assets.assetsImagesAuthIconsGoogle),
+                              ),
+                              Text(
+                                context.appLocalizations!.signup_with_google,
+                                style: context.textTheme.displayLarge!.copyWith(
+                                  color: context.colorScheme.primary,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ],
-                    ),
-                  ),
                 ),
               ],
             ),
@@ -323,6 +332,43 @@ class _SignupPageViewBodyState extends State<SignupPageViewBody> {
       }
     } else {
       return null;
+    }
+  }
+
+  Future<void> signUpWithGoogle() async {
+    if (isLoading || isGoogleLoading) return;
+    setState(() {
+      isGoogleLoading = true;
+    });
+    try {
+      final User? user = await FirebaseAuthService.loginWithGoogle();
+      if (!mounted) return;
+      if (user == null) return;
+
+      Provider.of<AppProvider>(
+        context,
+        listen: false,
+      ).displayUserName(user.displayName ?? '');
+
+      Navigator.pushReplacementNamed(context, AppRoutes.root);
+      SnackBarWidget.show(
+        context: context,
+        animatedSnackBarType: .success,
+        massage: 'welcome back ❤',
+      );
+    } catch (e) {
+      if (!mounted) return;
+      SnackBarWidget.show(
+        context: context,
+        animatedSnackBarType: .error,
+        massage: e.toString(),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isGoogleLoading = false;
+        });
+      }
     }
   }
 }

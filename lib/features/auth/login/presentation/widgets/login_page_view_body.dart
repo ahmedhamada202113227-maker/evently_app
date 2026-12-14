@@ -1,4 +1,4 @@
-import 'package:evently_app/core/services/firebase_auth.dart';
+import 'package:evently_app/core/services/firebase_auth_service.dart';
 import 'package:evently_app/extensions/app_build_context_extension.dart';
 import 'package:evently_app/shared/custom_text_button.dart';
 import 'package:evently_app/shared/custom_text_field.dart';
@@ -25,6 +25,7 @@ class _LoginPageViewBodyState extends State<LoginPageViewBody> {
     text: '1234567',
   );
   bool isLoading = false;
+  bool isGoogleLoading = false;
 
   @override
   Widget build(BuildContext context) {
@@ -193,30 +194,38 @@ class _LoginPageViewBodyState extends State<LoginPageViewBody> {
                 // ------------- // Login With Google
                 // ------------------------------------
                 OutlinedButton(
-                  onPressed: () {
-                    // todo : Login With Google
-                  },
-                  child: Directionality(
-                    textDirection:
-                        context.appLocalizationProvider.defultAppLaguage == 'en'
-                        ? .ltr
-                        : .ltr,
-                    child: Row(
-                      mainAxisAlignment: .center,
-                      spacing: 10,
-                      children: [
-                        ImageIcon(
-                          AssetImage(Assets.assetsImagesAuthIconsGoogle),
-                        ),
-                        Text(
-                          context.appLocalizations!.login_with_google,
-                          style: context.textTheme.displayLarge!.copyWith(
+                  onPressed: isGoogleLoading ? null : loginWithGoogle,
+                  child: isGoogleLoading
+                      ? SizedBox(
+                          height: 24,
+                          width: 24,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
                             color: context.colorScheme.primary,
                           ),
+                        )
+                      : Directionality(
+                          textDirection:
+                              context.appLocalizationProvider.defultAppLaguage ==
+                                  'en'
+                              ? .ltr
+                              : .ltr,
+                          child: Row(
+                            mainAxisAlignment: .center,
+                            spacing: 10,
+                            children: [
+                              ImageIcon(
+                                AssetImage(Assets.assetsImagesAuthIconsGoogle),
+                              ),
+                              Text(
+                                context.appLocalizations!.login_with_google,
+                                style: context.textTheme.displayLarge!.copyWith(
+                                  color: context.colorScheme.primary,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ],
-                    ),
-                  ),
                 ),
               ],
             ),
@@ -306,6 +315,38 @@ class _LoginPageViewBodyState extends State<LoginPageViewBody> {
       }
     } else {
       return null;
+    }
+  }
+
+  Future<void> loginWithGoogle() async {
+    if (isLoading || isGoogleLoading) return;
+    setState(() {
+      isGoogleLoading = true;
+    });
+    try {
+      final User? user = await FirebaseAuthService.loginWithGoogle();
+      if (!mounted) return;
+      if (user == null) return;
+
+      Navigator.pushReplacementNamed(context, AppRoutes.root);
+      SnackBarWidget.show(
+        context: context,
+        animatedSnackBarType: .success,
+        massage: 'welcome back ❤',
+      );
+    } catch (e) {
+      if (!mounted) return;
+      SnackBarWidget.show(
+        context: context,
+        animatedSnackBarType: .error,
+        massage: e.toString(),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isGoogleLoading = false;
+        });
+      }
     }
   }
 }

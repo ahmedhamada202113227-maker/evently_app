@@ -1,4 +1,4 @@
-import 'package:evently_app/core/services/firebase_firestore.dart';
+import 'package:evently_app/core/services/firebase_firestore_service.dart';
 import 'package:evently_app/extensions/app_build_context_extension.dart';
 import 'package:evently_app/features/home/data/models/category_model.dart';
 import 'package:evently_app/shared/custom_text_button.dart';

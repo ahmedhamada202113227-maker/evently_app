@@ -25,7 +25,7 @@ class SplashPageViewBody extends StatelessWidget {
         ShakeY(
           delay: Duration(seconds: 1),
           onFinish: (direction) {
-            Navigator.pushNamed(context, AppRoutes.letsStart);
+            Navigator.pushNamed(context, AppRoutes.login);
           },
           child: Image.asset(
             Assets.assetsImagesOnboardingLogo,

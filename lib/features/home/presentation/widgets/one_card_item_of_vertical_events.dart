@@ -15,37 +15,20 @@ class OneCardItemOfVerticalEvents extends StatelessWidget {
 
   final EventModel eventModel;
 
-  String _getEventImage(BuildContext context) {
-    final isDark = context.appThemeProvider.themeMode == ThemeMode.dark;
-    
-    // Find category matching the event's category name
-    final categories = CategoryModel.getAllCategoriesList();
-    final matchingCategory = categories.firstWhere(
-      (cat) =>
-          cat.categoryNameEN.toLowerCase() ==
-          eventModel.eventCategoryName.toLowerCase(),
-      orElse: () => categories.firstWhere(
-        (cat) => cat.categoryBGImgDark == eventModel.eventImg ||
-                 cat.categoryBGImgLight == eventModel.eventImg,
-        orElse: () => categories[1], // default fallback (e.g. Sports)
-      ),
-    );
-
-    if (isDark) {
-      return matchingCategory.categoryBGImgDark ?? eventModel.eventImg;
-    } else {
-      return matchingCategory.categoryBGImgLight ??
-          matchingCategory.categoryBGImgDark ??
-          eventModel.eventImg;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final imageAsset = _getEventImage(context);
+    final imageAsset = CategoryModel.resolveEventImage(
+      categoryName: eventModel.eventCategoryName,
+      fallbackImg: eventModel.eventImg,
+      isDark: context.appThemeProvider.themeMode == ThemeMode.dark,
+    );
 
     return InkWell(
-      onTap: () => Navigator.pushNamed(context, AppRoutes.homeDetails),
+      onTap: () => Navigator.pushNamed(
+        context,
+        AppRoutes.homeDetails,
+        arguments: eventModel,
+      ),
       child: Container(
         height: 230,
         decoration: BoxDecoration(

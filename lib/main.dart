@@ -2,6 +2,7 @@ import 'package:evently_app/providers/app_config_provider.dart';
 import 'package:evently_app/providers/app_localization_provider.dart';
 import 'package:evently_app/providers/app_provider.dart';
 import 'package:evently_app/features/addEvent/presentation/pages/add_event_page_view.dart';
+import 'package:evently_app/features/editEvent/presentation/pages/edit_event_page_view.dart';
 import 'package:evently_app/features/auth/login/presentation/pages/login_page_view.dart';
 import 'package:evently_app/features/auth/reset/presentation/pages/reset_page_view.dart';
 import 'package:evently_app/features/auth/signup/presentation/pages/signup_page_view.dart';
@@ -71,7 +72,7 @@ class EventlyApp extends StatelessWidget {
                 AppRoutes.favorite: (context) => FavoritePageView(),
                 AppRoutes.profile: (context) => ProfilePageView(),
                 AppRoutes.addEvent: (context) => AddEventPageView(),
-                AppRoutes.editEvent: (context) => AddEventPageView(),
+                AppRoutes.editEvent: (context) => EditEventPageView(),
               },
               initialRoute: AppRoutes.splash,
             ),

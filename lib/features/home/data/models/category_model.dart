@@ -93,4 +93,28 @@ class CategoryModel {
   static List<CategoryModel> getCategoriesList() {
     return getAllCategoriesList().sublist(1);
   }
+
+  static String resolveEventImage({
+    required String categoryName,
+    required String fallbackImg,
+    required bool isDark,
+  }) {
+    final categories = getAllCategoriesList();
+    final matchingCategory = categories.firstWhere(
+      (cat) => cat.categoryNameEN.toLowerCase() == categoryName.toLowerCase(),
+      orElse: () => categories.firstWhere(
+        (cat) =>
+            cat.categoryBGImgDark == fallbackImg ||
+            cat.categoryBGImgLight == fallbackImg,
+        orElse: () => categories[1],
+      ),
+    );
+
+    if (isDark) {
+      return matchingCategory.categoryBGImgDark ?? fallbackImg;
+    }
+    return matchingCategory.categoryBGImgLight ??
+        matchingCategory.categoryBGImgDark ??
+        fallbackImg;
+  }
 }
